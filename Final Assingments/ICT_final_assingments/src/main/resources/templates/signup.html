@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Yoshro Book Shop</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #3b82f6;
+            --accent-color: #ef4444;
+            --success-color: #10b981;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --gray-color: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Back to home link */
+        .back-home {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-home:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+            color: white;
+            text-decoration: none;
+        }
+
+        .signup-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 520px;
+            animation: slideUp 0.6s ease-out;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .signup-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1d4ed8 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .signup-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+
+        .logo-icon {
+            color: var(--accent-color);
+            margin-right: 10px;
+            font-size: 2.2rem;
+        }
+
+        .signup-header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .signup-header p {
+            opacity: 0.9;
+            font-size: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .signup-body {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .input-group-text {
+            background: #f8fafc;
+            border: none;
+            color: var(--gray-color);
+            padding: 0 20px;
+        }
+
+        .form-control {
+            border: none;
+            padding: 15px;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            box-shadow: none;
+            background: white;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray-color);
+            z-index: 10;
+            background: white;
+            padding: 10px;
+            border-radius: 0 8px 8px 0;
+            transition: color 0.3s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .btn-signup {
+            background: linear-gradient(135deg, var(--success-color) 0%, #0da271 100%);
+            border: none;
+            color: white;
+            padding: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            width: 100%;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-signup:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-signup:active {
+            transform: translateY(0);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .login-link p {
+            color: var(--gray-color);
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .login-link a {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 12px 30px;
+            border-radius: 10px;
+            display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+        }
+
+        .login-link a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+            text-decoration: none;
+            color: white;
+        }
+
+        .alert {
+            border-radius: 12px;
+            border: none;
+            padding: 16px 20px;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, var(--success-color) 0%, #0da271 100%);
+            color: white;
+        }
+
+        .alert i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .form-check-input {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .form-check-input:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-check-label {
+            color: var(--dark-color);
+            font-size: 0.95rem;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1.4;
+        }
+
+        .form-check-label a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .form-check-label a:hover {
+            text-decoration: underline;
+        }
+
+        /* Error message styling */
+        .error-message {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: none;
+            font-weight: 500;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Decorative background elements */
+        .bg-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-elements .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .bg-elements .circle:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -150px;
+            left: -150px;
+        }
+
+        .bg-elements .circle:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            bottom: -100px;
+            right: -100px;
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .signup-container {
+                max-width: 100%;
+            }
+
+            .signup-header {
+                padding: 30px 20px;
+            }
+
+            .signup-header h1 {
+                font-size: 1.6rem;
+            }
+
+            .signup-body {
+                padding: 30px 20px;
+            }
+
+            .back-home {
+                top: 15px;
+                left: 15px;
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .row > div {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .row > div:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        /* Custom focus styles */
+        *:focus {
+            outline: none;
+        }
+
+        /* Smooth transitions */
+        .signup-container, .form-control, .btn-signup, .login-link a {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body>
+<!-- Decorative background elements -->
+<div class="bg-elements">
+    <div class="circle"></div>
+    <div class="circle"></div>
+</div>
+
+<!-- Back to Home Link -->
+<a href="/" class="back-home">
+    <i class="fas fa-arrow-left"></i>
+    <span>Back to Home</span>
+</a>
+
+<!-- Signup Container -->
+<div class="signup-container">
+    <div class="signup-header">
+        <h1><i class="fas fa-book-reader logo-icon"></i> Yoshro Book Shop</h1>
+        <p>Create your account</p>
+    </div>
+
+    <div class="signup-body">
+        <!-- Display errors if any -->
+        <div id="errorAlert" class="alert alert-danger" style="display: none;">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="errorText"></span>
+        </div>
+
+        <!-- Success message for registration -->
+        <div id="successAlert" class="alert alert-success" style="display: none;">
+            <i class="fas fa-check-circle"></i>
+            <span id="successText"></span>
+        </div>
+
+        <!-- Signup Form -->
+        <form action="/web/register" method="post" id="signupForm">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="fullName" class="form-label">
+                            <i class="fas fa-user"></i>
+                            <span>Full Name</span>
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               id="fullName"
+                               name="fullName"
+                               required
+                               placeholder="Enter your full name"
+                               autocomplete="name"
+                               autofocus>
+                        <div class="error-message" id="fullNameError"></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-at"></i>
+                            <span>Username</span>
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               id="username"
+                               name="username"
+                               required
+                               placeholder="Choose a username"
+                               autocomplete="username">
+                        <div class="error-message" id="usernameError"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email" class="form-label">
+                    <i class="fas fa-envelope"></i>
+                    <span>Email Address</span>
+                </label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-envelope"></i>
+                    </span>
+                    <input type="email"
+                           class="form-control"
+                           id="email"
+                           name="email"
+                           required
+                           placeholder="Enter your email"
+                           autocomplete="email">
+                </div>
+                <div class="error-message" id="emailError"></div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="regPassword" class="form-label">
+                            <i class="fas fa-lock"></i>
+                            <span>Password</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-key"></i>
+                            </span>
+                            <input type="password"
+                                   class="form-control"
+                                   id="regPassword"
+                                   name="password"
+                                   required
+                                   placeholder="Create a password (min. 6 characters)"
+                                   autocomplete="new-password">
+                            <span class="password-toggle" onclick="togglePassword('regPassword')">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                        <div class="error-message" id="passwordError"></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">
+                            <i class="fas fa-lock"></i>
+                            <span>Confirm Password</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-key"></i>
+                            </span>
+                            <input type="password"
+                                   class="form-control"
+                                   id="confirmPassword"
+                                   name="confirmPassword"
+                                   required
+                                   placeholder="Confirm your password"
+                                   autocomplete="new-password">
+                            <span class="password-toggle" onclick="togglePassword('confirmPassword')">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                        <div class="error-message" id="confirmPasswordError"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="role" class="form-label">
+                    <i class="fas fa-user-tag"></i>
+                    <span>Account Type</span>
+                </label>
+                <select class="form-control"
+                        id="role"
+                        name="role"
+                        aria-label="Select account type">
+                    <option value="USER">Regular User</option>
+                    <option value="ADMIN">Administrator</option>
+                </select>
+            </div>
+
+            <div class="form-check">
+                <input type="checkbox"
+                       class="form-check-input"
+                       id="terms"
+                       name="terms"
+                       required
+                       aria-label="Agree to terms and conditions">
+                <label class="form-check-label" for="terms">
+                    I agree to the <a href="#" target="_blank">Terms of Service</a> and <a href="#" target="_blank">Privacy Policy</a>
+                </label>
+                <div class="error-message" id="termsError"></div>
+            </div>
+
+            <button type="submit" class="btn btn-signup" id="signupButton">
+                <i class="fas fa-user-plus"></i>
+                <span>Create Account</span>
+            </button>
+
+            <div class="login-link">
+                <p>Already have an account?</p>
+                <a href="/login">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Login to Your Account</span>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    // Function to toggle password visibility
+    function togglePassword(fieldId) {
+        const passwordField = document.getElementById(fieldId);
+        const toggleIcon = passwordField.parentElement.nextElementSibling.querySelector('i');
+
+        if (passwordField.type === 'password') {
+            passwordField.type = 'text';
+            toggleIcon.classList.remove('fa-eye');
+            toggleIcon.classList.add('fa-eye-slash');
+        } else {
+            passwordField.type = 'password';
+            toggleIcon.classList.remove('fa-eye-slash');
+            toggleIcon.classList.add('fa-eye');
+        }
+    }
+
+    // Check for server-side errors in URL parameters
+    function checkForServerErrors() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get('error');
+        const success = urlParams.get('success');
+
+        if (error) {
+            document.getElementById('errorText').textContent = decodeURIComponent(error);
+            document.getElementById('errorAlert').style.display = 'block';
+        }
+
+        if (success) {
+            document.getElementById('successText').textContent = decodeURIComponent(success);
+            document.getElementById('successAlert').style.display = 'block';
+        }
+    }
+
+    // SIMPLIFIED Form validation for registration
+    function validateRegistration() {
+        let isValid = true;
+
+        // Reset error messages
+        document.querySelectorAll('.error-message').forEach(el => {
+            el.textContent = '';
+            el.style.display = 'none';
+        });
+
+        // Validate full name
+        const fullName = document.getElementById('fullName').value.trim();
+        if (fullName.length < 2) {
+            document.getElementById('fullNameError').textContent = 'Full name must be at least 2 characters';
+            document.getElementById('fullNameError').style.display = 'block';
+            isValid = false;
+        }
+
+        // Validate username
+        const username = document.getElementById('username').value.trim();
+        if (username.length < 3) {
+            document.getElementById('usernameError').textContent = 'Username must be at least 3 characters';
+            document.getElementById('usernameError').style.display = 'block';
+            isValid = false;
+        }
+
+        // Validate email
+        const email = document.getElementById('email').value.trim();
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(email)) {
+            document.getElementById('emailError').textContent = 'Please enter a valid email address';
+            document.getElementById('emailError').style.display = 'block';
+            isValid = false;
+        }
+
+        // SIMPLIFIED: Validate password (only length)
+        const password = document.getElementById('regPassword').value;
+        if (password.length < 6) {
+            document.getElementById('passwordError').textContent = 'Password must be at least 6 characters';
+            document.getElementById('passwordError').style.display = 'block';
+            isValid = false;
+        }
+
+        // Validate confirm password
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        if (password !== confirmPassword) {
+            document.getElementById('confirmPasswordError').textContent = 'Passwords do not match';
+            document.getElementById('confirmPasswordError').style.display = 'block';
+            isValid = false;
+        }
+
+        // Validate terms agreement
+        const terms = document.getElementById('terms');
+        if (!terms.checked) {
+            document.getElementById('termsError').textContent = 'You must agree to the terms and conditions';
+            document.getElementById('termsError').style.display = 'block';
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    // Setup on DOM loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check for server errors
+        checkForServerErrors();
+
+        // Focus on first input
+        const firstInput = document.getElementById('fullName');
+        if (firstInput) {
+            firstInput.focus();
+        }
+
+        // Auto-dismiss alerts after 5 seconds
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-10px)';
+                alert.style.transition = 'all 0.3s ease';
+
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.parentNode.removeChild(alert);
+                    }
+                }, 300);
+            }, 5000);
+        });
+
+        // Form submission handling
+        const signupForm = document.getElementById('signupForm');
+        const signupButton = document.getElementById('signupButton');
+
+        if (signupForm && signupButton) {
+            signupForm.addEventListener('submit', function(e) {
+                // Prevent multiple submissions
+                if (signupButton.classList.contains('loading')) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Validate form
+                if (!validateRegistration()) {
+                    e.preventDefault();
+
+                    // Shake animation for form
+                    const form = document.querySelector('.signup-container');
+                    form.style.animation = 'none';
+                    setTimeout(() => {
+                        form.style.animation = 'shake 0.5s ease-in-out';
+                        setTimeout(() => {
+                            form.style.animation = '';
+                        }, 500);
+                    }, 10);
+                    return;
+                }
+
+                // Show loading state
+                const originalText = signupButton.innerHTML;
+                signupButton.innerHTML = '<span class="loading"></span> Creating Account...';
+                signupButton.classList.add('loading');
+                signupButton.disabled = true;
+
+                // Re-enable after 3 seconds (in case of server error)
+                setTimeout(() => {
+                    signupButton.innerHTML = originalText;
+                    signupButton.classList.remove('loading');
+                    signupButton.disabled = false;
+                }, 3000);
+            });
+        }
+
+        // SIMPLIFIED Real-time validation
+        setupRealTimeValidation();
+
+        // Enter key submits form
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const activeElement = document.activeElement;
+                if (activeElement && activeElement.type !== 'textarea' && activeElement.type !== 'submit') {
+                    if (signupForm) {
+                        signupForm.requestSubmit();
+                    }
+                }
+            }
+        });
+
+        // Add shake animation keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+    });
+
+    // SIMPLIFIED real-time validation
+    function setupRealTimeValidation() {
+        // Full name validation
+        document.getElementById('fullName')?.addEventListener('input', function() {
+            const fullName = this.value.trim();
+            const errorDiv = document.getElementById('fullNameError');
+
+            if (fullName.length > 0 && fullName.length < 2) {
+                errorDiv.textContent = 'Full name must be at least 2 characters';
+                errorDiv.style.display = 'block';
+                this.style.borderColor = '#ef4444';
+            } else {
+                errorDiv.style.display = 'none';
+                this.style.borderColor = fullName ? '#10b981' : '#e2e8f0';
+            }
+        });
+
+        // Username validation
+        document.getElementById('username')?.addEventListener('input', function() {
+            const username = this.value.trim();
+            const errorDiv = document.getElementById('usernameError');
+
+            if (username.length > 0 && username.length < 3) {
+                errorDiv.textContent = 'Username must be at least 3 characters';
+                errorDiv.style.display = 'block';
+                this.style.borderColor = '#ef4444';
+            } else {
+                errorDiv.style.display = 'none';
+                this.style.borderColor = username ? '#10b981' : '#e2e8f0';
+            }
+        });
+
+        // Email validation
+        document.getElementById('email')?.addEventListener('input', function() {
+            const email = this.value.trim();
+            const errorDiv = document.getElementById('emailError');
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (email && !emailPattern.test(email)) {
+                errorDiv.textContent = 'Please enter a valid email address';
+                errorDiv.style.display = 'block';
+                this.style.borderColor = '#ef4444';
+            } else {
+                errorDiv.style.display = 'none';
+                this.style.borderColor = email ? '#10b981' : '#e2e8f0';
+            }
+        });
+
+        // SIMPLIFIED: Password validation (only length)
+        document.getElementById('regPassword')?.addEventListener('input', function() {
+            const password = this.value;
+            const errorDiv = document.getElementById('passwordError');
+
+            if (password && password.length < 6) {
+                errorDiv.textContent = 'Password must be at least 6 characters';
+                errorDiv.style.display = 'block';
+                this.style.borderColor = '#ef4444';
+            } else {
+                errorDiv.style.display = 'none';
+                this.style.borderColor = password ? '#10b981' : '#e2e8f0';
+            }
+        });
+
+        // Password confirmation real-time check
+        document.getElementById('confirmPassword')?.addEventListener('input', function() {
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = this.value;
+            const errorDiv = document.getElementById('confirmPasswordError');
+
+            if (confirmPassword && password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match';
+                errorDiv.style.display = 'block';
+                this.style.borderColor = '#ef4444';
+            } else {
+                errorDiv.style.display = 'none';
+                this.style.borderColor = confirmPassword ? '#10b981' : '#e2e8f0';
+            }
+        });
+
+        // Terms agreement validation
+        document.getElementById('terms')?.addEventListener('change', function() {
+            const errorDiv = document.getElementById('termsError');
+            errorDiv.style.display = 'none';
+        });
+    }
+</script>
+</body>
+</html>

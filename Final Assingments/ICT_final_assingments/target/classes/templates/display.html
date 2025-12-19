@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoshro Book Shop - Book Inventory</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary-color) !important;
+        }
+
+        .logo-icon {
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1a2530 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        .book-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+            border: none;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .book-cover {
+            height: 200px;
+            object-fit: cover;
+            background-color: #f1f1f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .language-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .price-tag {
+            font-weight: bold;
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        .footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        .search-box {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .book-table {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .book-table thead {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .action-buttons .btn {
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .table-responsive {
+            border-radius: 8px;
+        }
+
+        /* Language-specific colors for badges */
+        .badge-java { background-color: #007396; }
+        .badge-python { background-color: #3776ab; }
+        .badge-javascript { background-color: #f7df1e; color: #333; }
+        .badge-cpp { background-color: #00599c; }
+        .badge-csharp { background-color: #239120; }
+        .badge-go { background-color: #00add8; }
+        .badge-rust { background-color: #000000; }
+        .badge-php { background-color: #777bb4; }
+        .badge-ruby { background-color: #cc342d; }
+        .badge-swift { background-color: #fa7343; }
+        .badge-html { background-color: #e34f26; }
+        .badge-css { background-color: #1572b6; }
+        .badge-c { background-color: #555555; }
+        .badge-kotlin { background-color: #7f52ff; }
+        .badge-scala { background-color: #dc3220; }
+        .badge-typescript { background-color: #3178c6; }
+
+        /* Add Book Button */
+        .btn-add-book {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-book:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<!-- Header Section -->
+<header>
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="fas fa-book-reader logo-icon"></i>
+                Yoshro Book Shop
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/}"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/books/all}"><i class="fas fa-book"></i> Books</a>
+                    </li>
+                    <li class="nav-item" th:if="${session.user != null}">
+                        <a class="nav-link" th:href="@{/books/add}">
+                            <i class="fas fa-plus"></i> Add Book
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/about}"><i class="fas fa-info-circle"></i> About</a>
+                    </li>
+
+                    <!-- Authentication Section -->
+                    <li class="nav-item" th:if="${session.user == null}">
+                        <a class="nav-link" th:href="@{/login}" id="loginBtn">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${session.user == null}">
+                        <a class="nav-link" th:href="@{/register}" id="signupBtn">
+                            <i class="fas fa-user-plus"></i> Sign Up
+                        </a>
+                    </li>
+
+                    <!-- Display when user is logged in -->
+                    <li class="nav-item dropdown" th:if="${session.user != null}">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> <span th:text="${session.user.username}">User</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" th:href="@{/books/add}"><i class="fas fa-plus"></i> Add Book</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" th:href="@{/logout}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-5 fw-bold">Welcome to Yoshro Book Shop</h1>
+                    <p class="lead">Your one-stop destination for programming books and resources across all major languages and technologies.</p>
+                    <div class="mt-4">
+                        <a th:href="@{/books/all}" class="btn btn-light btn-lg me-3"><i class="fas fa-search"></i> Browse Books</a>
+                        <a th:href="@{/books/add}" class="btn btn-add-book btn-lg me-3" th:if="${session.user != null}">
+                            <i class="fas fa-plus"></i> Add New Book
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <i class="fas fa-book-open fa-10x" style="opacity: 0.8;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Body Section -->
+<main class="container">
+    <!-- Search and Filter Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-search"></i> Find Your Book</h5>
+                    <form th:action="@{/books/search}" method="get" class="row">
+                        <div class="col-md-6">
+                            <div class="input-group mb-3">
+                                <span class="input-group-text"><i class="fas fa-book"></i></span>
+                                <input type="text" class="form-control" name="query" th:value="${searchQuery}" placeholder="Search by title or author...">
+                                <button class="btn btn-primary" type="submit">Search</button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group mb-3">
+                                <span class="input-group-text"><i class="fas fa-code"></i></span>
+                                <select class="form-select" name="language" onchange="this.form.submit()">
+                                    <option value="">All Languages</option>
+                                    <option value="java" th:selected="${language == 'java'}">Java</option>
+                                    <option value="python" th:selected="${language == 'python'}">Python</option>
+                                    <option value="javascript" th:selected="${language == 'javascript'}">JavaScript</option>
+                                    <option value="c" th:selected="${language == 'c'}">C</option>
+                                    <option value="cpp" th:selected="${language == 'cpp'}">C++</option>
+                                    <option value="csharp" th:selected="${language == 'csharp'}">C#</option>
+                                    <option value="go" th:selected="${language == 'go'}">Go</option>
+                                    <option value="rust" th:selected="${language == 'rust'}">Rust</option>
+                                    <option value="php" th:selected="${language == 'php'}">PHP</option>
+                                    <option value="ruby" th:selected="${language == 'ruby'}">Ruby</option>
+                                    <option value="swift" th:selected="${language == 'swift'}">Swift</option>
+                                    <option value="html" th:selected="${language == 'html'}">HTML</option>
+                                    <option value="css" th:selected="${language == 'css'}">CSS</option>
+                                    <option value="kotlin" th:selected="${language == 'kotlin'}">Kotlin</option>
+                                    <option value="scala" th:selected="${language == 'scala'}">Scala</option>
+                                    <option value="typescript" th:selected="${language == 'typescript'}">TypeScript</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Inventory Table -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-table"></i> Book Inventory</h2>
+                <div th:if="${session.user != null}">
+                    <a th:href="@{/books/add}" class="btn btn-add-book">
+                        <i class="fas fa-plus"></i> Add New Book
+                    </a>
+                </div>
+            </div>
+
+            <!-- Success/Error Messages -->
+            <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <span th:text="${message}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="table-responsive book-table">
+                <table class="table table-hover table-striped mb-0">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Language</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <!-- Thymeleaf iteration for books -->
+                    <tr th:each="book : ${books}" th:object="${book}">
+                        <td th:text="*{id}">1</td>
+                        <td th:text="*{title}">Book Title</td>
+                        <td th:text="*{author}">Author Name</td>
+                        <td>
+                            <span th:text="*{language}" class="badge"
+                                  th:classappend="'badge-' + *{language}">Java</span>
+                        </td>
+                        <td>
+                            <span class="price-tag" th:text="'$' + *{#numbers.formatDecimal(price, 1, 2)}">$29.99</span>
+                        </td>
+                        <td class="action-buttons">
+                            <a th:href="@{/books/{id}(id=*{id})}" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            <th:block th:if="${session.user != null}">
+                                <!-- Edit Button - goes to your edit form -->
+                                <a th:href="@{/books/edit/{id}(id=*{id})}" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <!-- Delete Button - triggers modal -->
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                                        data-bs-target="#deleteModal" th:data-book-id="*{id}" th:data-book-title="*{title}">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </th:block>
+                        </td>
+                    </tr>
+
+                    <!-- Empty state -->
+                    <tr th:if="${#lists.isEmpty(books)}">
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-book fa-3x mb-3"></i>
+                            <p class="h5">No books found</p>
+                            <p th:if="${session.user != null}">
+                                <a th:href="@{/books/add}" class="btn btn-add-book mt-2">
+                                    <i class="fas fa-plus"></i> Add Your First Book
+                                </a>
+                            </p>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="text-muted">
+                    Showing <span th:text="${#lists.size(books)}">0</span> books
+                </div>
+                <!-- Pagination if needed -->
+                <nav th:if="${totalPages > 1}">
+                    <ul class="pagination pagination-sm">
+                        <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/books(page=${currentPage - 1})}">Previous</a>
+                        </li>
+                        <li th:each="page : ${#numbers.sequence(1, totalPages)}"
+                            class="page-item" th:classappend="${page == currentPage} ? 'active' : ''">
+                            <a class="page-link" th:href="@{/books(page=${page})}" th:text="${page}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/books(page=${currentPage + 1})}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Cards View -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="mb-4"><i class="fas fa-th-large"></i> Book Gallery</h2>
+        </div>
+
+        <div class="row">
+            <!-- Thymeleaf iteration for book cards -->
+            <div th:each="book : ${books}" th:object="${book}" class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card book-card">
+                    <div class="position-relative">
+                        <div class="book-cover">
+                            <i class="fas fa-book fa-4x"></i>
+                        </div>
+                        <span class="badge language-badge" th:text="*{language}"
+                              th:classappend="'badge-' + *{language}">Java</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="*{title}">Book Title</h5>
+                        <p class="card-text text-muted" th:text="*{author}">Author Name</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="price-tag" th:text="'$' + *{#numbers.formatDecimal(price, 1, 2)}">$29.99</span>
+                            <a th:href="@{/books/{id}(id=*{id})}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-shopping-cart"></i> Details
+                            </a>
+                        </div>
+                        <div class="mt-2" th:if="${session.user != null}">
+                            <a th:href="@{/books/edit/{id}(id=*{id})}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty state for cards -->
+            <div th:if="${#lists.isEmpty(books)}" class="col-12 text-center py-5">
+                <i class="fas fa-book-open fa-5x text-muted mb-3"></i>
+                <h4 class="text-muted">No books available</h4>
+                <a th:href="@{/books/add}" class="btn btn-add-book mt-3" th:if="${session.user != null}">
+                    <i class="fas fa-plus"></i> Add First Book
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade modal-danger" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel"><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the book: <strong id="bookTitleToDelete"></strong>?</p>
+                <p class="text-danger"><small>This action cannot be undone.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post">
+                    <button type="submit" class="btn btn-danger">Delete Book</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer Section -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h4><i class="fas fa-book-reader"></i> Yoshro Book Shop</h4>
+                <p>Your trusted source for programming books and educational resources since 2010.</p>
+                <div class="social-icons mt-3">
+                    <a href="#" class="text-white me-3"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-white"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a th:href="@{/}" class="text-white-50 text-decoration-none">Home</a></li>
+                    <li><a th:href="@{/books/all}" class="text-white-50 text-decoration-none">Book Collection</a></li>
+                    <li><a th:href="@{/books/add}" class="text-white-50 text-decoration-none">Add New Book</a></li>
+                    <li><a th:href="@{/about}" class="text-white-50 text-decoration-none">About Us</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5>Contact Info</h5>
+                <ul class="list-unstyled text-white-50">
+                    <li><i class="fas fa-map-marker-alt me-2"></i> 123 Book Street, Knowledge City</li>
+                    <li><i class="fas fa-phone me-2"></i> +1 (555) 123-4567</li>
+                    <li><i class="fas fa-envelope me-2"></i> info@yoshrobookshop.com</li>
+                    <li><i class="fas fa-clock me-2"></i> Mon-Fri: 9AM-6PM</li>
+                </ul>
+            </div>
+        </div>
+        <hr class="bg-light">
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <p class="mb-0">&copy; 2023 Yoshro Book Shop. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JavaScript for interactive features -->
+<script>
+    // Delete modal functionality
+    const deleteModal = document.getElementById('deleteModal');
+    if (deleteModal) {
+        deleteModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            const bookId = button.getAttribute('data-book-id');
+            const bookTitle = button.getAttribute('data-book-title');
+
+            document.getElementById('bookTitleToDelete').textContent = bookTitle;
+            document.getElementById('deleteForm').action = '/books/delete/' + bookId;
+        });
+    }
+
+    // Initialize book count on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const bookCount = document.querySelectorAll('.book-card').length ||
+                         document.querySelectorAll('table tbody tr').length;
+        document.getElementById('bookCount').textContent = bookCount;
+    });
+</script>
+</body>
+</html>

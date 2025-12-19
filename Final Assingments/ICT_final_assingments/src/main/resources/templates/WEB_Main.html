@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoshro Book Shop - Book Inventory</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #3b82f6;
+            --accent-color: #ef4444;
+            --success-color: #10b981;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --gray-color: #64748b;
+            --warning-color: #f59e0b;
+            --info-color: #0ea5e9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        /* Modern Navbar - Matching Login/Signup */
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 2px 30px rgba(0, 0, 0, 0.08);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 12px;
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .navbar-brand:hover {
+            transform: translateY(-2px);
+            background: rgba(37, 99, 235, 0.1);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.1);
+        }
+
+        .logo-icon {
+            color: var(--accent-color);
+            font-size: 1.8rem;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: var(--dark-color) !important;
+            margin: 0 4px;
+            padding: 10px 18px !important;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--primary-color);
+            border-radius: 12px;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s ease;
+            z-index: -1;
+        }
+
+        .nav-link:hover::before, .nav-link.active::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+        }
+
+        .nav-link i {
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-link:hover i {
+            transform: scale(1.1);
+        }
+
+        /* Enhanced Hero Section - Matching Gradient */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1d4ed8 100%);
+            color: white;
+            padding: 100px 0 80px;
+            margin-bottom: 50px;
+            border-radius: 0 0 40px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            line-height: 1.2;
+        }
+
+        .hero-section .lead {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        .hero-buttons .btn {
+            padding: 16px 35px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0 12px 12px 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-buttons .btn-light {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--primary-color);
+            border: 2px solid transparent;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-buttons .btn-light:hover {
+            background: white;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .hero-buttons .btn-outline-light {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-buttons .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(255, 255, 255, 0.1);
+            border-color: white;
+        }
+
+        .hero-icon {
+            font-size: 14rem;
+            opacity: 0.9;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+            animation: float 6s ease-in-out infinite;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(2deg); }
+            75% { transform: translateY(-15px) rotate(-2deg); }
+        }
+
+        /* Enhanced Search Card - Matching Form Styling */
+        .search-card {
+            background: white;
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+            margin-bottom: 50px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+        }
+
+        .search-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary-color);
+        }
+
+        .search-card .card-body {
+            padding: 40px;
+        }
+
+        .search-card .card-title {
+            color: var(--dark-color);
+            font-size: 1.6rem;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-card .card-title i {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+        }
+
+        .input-group {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .input-group-text {
+            background: #f8fafc;
+            border: none;
+            color: var(--gray-color);
+            padding: 0 22px;
+            font-size: 1.1rem;
+        }
+
+        .form-control {
+            border: none;
+            padding: 18px;
+            font-size: 1.05rem;
+            background: white;
+            height: auto;
+        }
+
+        .form-control:focus {
+            box-shadow: none;
+            background: white;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+            opacity: 0.8;
+        }
+
+        .form-select {
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            background: white url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") no-repeat right 1rem center/16px 12px;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 18px 35px;
+            font-weight: 600;
+            border-radius: 14px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(37, 99, 235, 0.3);
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        /* Enhanced Book Cards - Modern Design */
+        .book-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            height: 100%;
+            position: relative;
+        }
+
+        .book-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .book-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(239, 68, 68, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+            border-radius: 20px;
+        }
+
+        .book-card:hover::before {
+            opacity: 1;
+        }
+
+        .book-cover {
+            height: 240px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-cover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.2));
+        }
+
+        .book-cover i {
+            font-size: 5rem;
+            opacity: 0.9;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .book-card:hover .book-cover i {
+            transform: scale(1.1);
+        }
+
+        .language-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 2;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--dark-color);
+            transition: all 0.3s ease;
+        }
+
+        .book-card:hover .language-badge {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-body {
+            padding: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--dark-color);
+            line-height: 1.4;
+            height: 3.6em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            transition: color 0.3s ease;
+        }
+
+        .book-card:hover .card-title {
+            color: var(--primary-color);
+        }
+
+        .card-text {
+            color: var(--gray-color);
+            font-size: 1rem;
+            margin-bottom: 25px;
+            height: 1.6em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .price-tag {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .price-tag::before {
+            content: '$';
+            font-size: 1.1rem;
+            opacity: 0.8;
+            font-weight: 600;
+        }
+
+        .btn-sm {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-sm:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Enhanced Table - Matching Design */
+        .book-table {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 35px rgba(0, 0, 0, 0.08);
+            border: none;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .book-table thead {
+            background: linear-gradient(135deg, var(--dark-color) 0%, #334155 100%);
+        }
+
+        .book-table thead th {
+            border: none;
+            padding: 24px 20px;
+            font-weight: 600;
+            color: white;
+            font-size: 1.05rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .book-table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .book-table tbody tr:hover {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.05) 0%, rgba(239, 68, 68, 0.02) 100%);
+            transform: scale(1.005);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .book-table tbody td {
+            padding: 22px 20px;
+            vertical-align: middle;
+            border: none;
+            color: var(--dark-color);
+            font-size: 1rem;
+        }
+
+        .badge {
+            padding: 10px 20px;
+            font-weight: 600;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Language badges with consistent styling */
+        .badge-java { background: linear-gradient(135deg, #007396 0%, #005580 100%); color: white; }
+        .badge-python { background: linear-gradient(135deg, #3776ab 0%, #2c5e8a 100%); color: white; }
+        .badge-javascript { background: linear-gradient(135deg, #f7df1e 0%, #d4be1a 100%); color: #1a1a1a; }
+        .badge-cpp { background: linear-gradient(135deg, #00599c 0%, #00457a 100%); color: white; }
+        .badge-csharp { background: linear-gradient(135deg, #239120 0%, #1a7a1a 100%); color: white; }
+        .badge-go { background: linear-gradient(135deg, #00add8 0%, #0090b3 100%); color: white; }
+        .badge-rust { background: linear-gradient(135deg, #000000 0%, #333333 100%); color: white; }
+        .badge-php { background: linear-gradient(135deg, #777bb4 0%, #5f639a 100%); color: white; }
+        .badge-ruby { background: linear-gradient(135deg, #cc342d 0%, #a82a24 100%); color: white; }
+        .badge-swift { background: linear-gradient(135deg, #fa7343 0%, #e85a2b 100%); color: white; }
+        .badge-html { background: linear-gradient(135deg, #e34f26 0%, #c93d1a 100%); color: white; }
+        .badge-css { background: linear-gradient(135deg, #1572b6 0%, #0f5a94 100%); color: white; }
+        .badge-c { background: linear-gradient(135deg, #555555 0%, #404040 100%); color: white; }
+        .badge-kotlin { background: linear-gradient(135deg, #7f52ff 0%, #6437e6 100%); color: white; }
+        .badge-scala { background: linear-gradient(135deg, #dc3220 0%, #b32616 100%); color: white; }
+        .badge-typescript { background: linear-gradient(135deg, #3178c6 0%, #2563b3 100%); color: white; }
+
+        /* Action Buttons - Consistent with Forms */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 90px;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+
+        .action-buttons .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Enhanced Alerts - Matching Design */
+        .alert {
+            border-radius: 16px;
+            border: none;
+            padding: 22px 28px;
+            font-size: 1.05rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, var(--success-color) 0%, #0da271 100%);
+            color: white;
+            border-left: 5px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border-left: 5px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-close {
+            filter: brightness(0) invert(1);
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+
+        .btn-close:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        /* Enhanced Footer - Matching Gradient */
+        .footer {
+            background: linear-gradient(135deg, var(--dark-color) 0%, #0f172a 100%);
+            color: white;
+            padding: 70px 0 40px;
+            margin-top: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--accent-color) 100%);
+        }
+
+        .footer h4, .footer h5 {
+            color: white;
+            margin-bottom: 25px;
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .footer h4::after, .footer h5::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            border-radius: 3px;
+        }
+
+        .footer p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .footer ul li {
+            margin-bottom: 15px;
+        }
+
+        .footer ul li a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-radius: 8px;
+            padding-left: 10px;
+        }
+
+        .footer ul li a:hover {
+            color: white;
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 20px;
+        }
+
+        .footer ul li a i {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+
+        .footer ul li a:hover i {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .social-icons a:hover {
+            background: var(--primary-color);
+            transform: translateY(-5px) rotate(5deg);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 30px;
+            margin-top: 50px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95rem;
+        }
+
+        .footer-bottom i.fa-heart {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.8rem;
+            }
+
+            .hero-section .lead {
+                font-size: 1.1rem;
+            }
+
+            .hero-icon {
+                font-size: 10rem;
+            }
+
+            .book-card {
+                margin-bottom: 25px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .btn {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+
+            .search-card .card-body {
+                padding: 30px 20px;
+            }
+
+            .hero-buttons .btn {
+                padding: 14px 25px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 80px 0 60px;
+            }
+
+            .hero-section h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero-icon {
+                font-size: 8rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.3rem;
+                padding: 6px 12px;
+            }
+
+            .nav-link {
+                padding: 8px 15px !important;
+                font-size: 0.95rem;
+            }
+        }
+
+        /* Loading Animation - Matching */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 10px;
+            border: 3px solid #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+        }
+
+        /* Page Transitions */
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tooltip Enhancement */
+        [data-bs-toggle="tooltip"] {
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* View Toggle Buttons */
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .view-toggle .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .view-toggle .btn.active {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            margin-bottom: 25px;
+            opacity: 0.5;
+        }
+
+        .empty-state h4 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+    </style>
+</head>
+<body class="fade-in">
+<!-- Header Section -->
+<header>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="fas fa-book-reader logo-icon"></i>
+                <span>Yoshro Book Shop</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/}">
+                            <i class="fas fa-home"></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/books}">
+                            <i class="fas fa-book"></i>
+                            <span>Books</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/about}">
+                            <i class="fas fa-info-circle"></i>
+                            <span>About</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/contact}">
+                            <i class="fas fa-phone"></i>
+                            <span>Contact</span>
+                        </a>
+                    </li>
+
+                    <!-- Authentication Section - FIXED -->
+                    <li class="nav-item" th:if="${session.user == null}">
+                        <a class="nav-link" th:href="@{/login}">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Login</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${session.user == null}">
+                        <!-- Changed to match signup.html -->
+                        <a class="nav-link" th:href="@{/signup}">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Sign Up</span>
+                        </a>
+                    </li>
+
+                    <!-- User Dropdown -->
+                    <li class="nav-item dropdown" th:if="${session.user != null}">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle"></i>
+                            <span th:text="${session.user.username}">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li>
+                                <a class="dropdown-item" th:href="@{/admin}">
+                                    <i class="fas fa-cog"></i>
+                                    Admin Panel
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/logout}">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 col-md-12">
+                    <h1>Welcome to Yoshro Book Shop</h1>
+                    <p class="lead">Discover programming books across all major languages and technologies. Your one-stop destination for coding knowledge and resources.</p>
+                    <div class="hero-buttons mt-4">
+                        <a th:href="@{/books}" class="btn btn-light btn-lg">
+                            <i class="fas fa-search"></i>
+                            Browse Books
+                        </a>
+                        <a th:href="@{/books/featured}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-star"></i>
+                            Featured
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-12 text-center mt-4 mt-lg-0">
+                    <i class="fas fa-book-open hero-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Body Section -->
+<main class="container my-5">
+    <!-- Search and Filter Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="search-card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-search"></i>
+                        Find Your Book
+                    </h5>
+                    <form th:action="@{/books/search}" method="get" class="row g-3">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-book"></i>
+                                </span>
+                                <input type="text" class="form-control"
+                                       name="query" th:value="${searchQuery}"
+                                       placeholder="Search by title, author, or ISBN..."
+                                       aria-label="Search books">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fas fa-search"></i>
+                                    Search
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-code"></i>
+                                </span>
+                                <select class="form-select" name="language"
+                                        onchange="this.form.submit()">
+                                    <option value="">All Languages</option>
+                                    <option value="java" th:selected="${language == 'java'}">Java</option>
+                                    <option value="python" th:selected="${language == 'python'}">Python</option>
+                                    <option value="javascript" th:selected="${language == 'javascript'}">JavaScript</option>
+                                    <option value="c" th:selected="${language == 'c'}">C</option>
+                                    <option value="cpp" th:selected="${language == 'cpp'}">C++</option>
+                                    <option value="csharp" th:selected="${language == 'csharp'}">C#</option>
+                                    <option value="go" th:selected="${language == 'go'}">Go</option>
+                                    <option value="rust" th:selected="${language == 'rust'}">Rust</option>
+                                    <option value="php" th:selected="${language == 'php'}">PHP</option>
+                                    <option value="ruby" th:selected="${language == 'ruby'}">Ruby</option>
+                                    <option value="swift" th:selected="${language == 'swift'}">Swift</option>
+                                    <option value="html" th:selected="${language == 'html'}">HTML</option>
+                                    <option value="css" th:selected="${language == 'css'}">CSS</option>
+                                    <option value="kotlin" th:selected="${language == 'kotlin'}">Kotlin</option>
+                                    <option value="scala" th:selected="${language == 'scala'}">Scala</option>
+                                    <option value="typescript" th:selected="${language == 'typescript'}">TypeScript</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Inventory Table -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-table"></i>
+                    Book Inventory
+                    <small class="text-muted ms-2" style="font-size: 1rem;">
+                        (<span id="bookCount" th:text="${#lists.size(books)}">0</span> books)
+                    </small>
+                </h2>
+                <div th:if="${session.user != null and session.user.role == 'ADMIN'}">
+                    <a th:href="@{/admin/books/new}" class="btn btn-success">
+                        <i class="fas fa-plus"></i>
+                        Add New Book
+                    </a>
+                </div>
+            </div>
+
+            <!-- Success/Error Messages -->
+            <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-check-circle me-3" style="font-size: 1.2rem;"></i>
+                    <div>
+                        <strong>Success!</strong>
+                        <span th:text="${message}" class="ms-1"></span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-circle me-3" style="font-size: 1.2rem;"></i>
+                    <div>
+                        <strong>Error!</strong>
+                        <span th:text="${error}" class="ms-1"></span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table book-table">
+                    <thead>
+                    <tr>
+                        <th width="80">ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Language</th>
+                        <th width="120">Price</th>
+                        <th width="220">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="book : ${books}" th:object="${book}">
+                        <td class="fw-bold text-primary" th:text="*{id}">1</td>
+                        <td>
+                            <strong th:text="*{title}">Book Title</strong>
+                        </td>
+                        <td th:text="*{author}">Author Name</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="'badge-' + *{language}"
+                                  th:text="*{language}">
+                                Java
+                            </span>
+                        </td>
+                        <td>
+                            <span class="price-tag"
+                                  th:text="${#numbers.formatDecimal(price, 1, 2)}">
+                                $29.99
+                            </span>
+                        </td>
+                        <td class="action-buttons">
+                            <a th:href="@{/books/{id}(id=*{id})}"
+                               class="btn btn-info btn-sm"
+                               data-bs-toggle="tooltip"
+                               title="View Details">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+                            <th:block th:if="${session.user != null and session.user.role == 'ADMIN'}">
+                                <a th:href="@{/admin/books/edit/{id}(id=*{id})}"
+                                   class="btn btn-warning btn-sm"
+                                   data-bs-toggle="tooltip"
+                                   title="Edit Book">
+                                    <i class="fas fa-edit"></i>
+                                    Edit
+                                </a>
+                                <form th:action="@{/admin/books/delete/{id}(id=*{id})}"
+                                      method="post"
+                                      style="display: inline;"
+                                      onsubmit="return confirm('Are you sure you want to delete this book?');">
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm"
+                                            data-bs-toggle="tooltip"
+                                            title="Delete Book">
+                                        <i class="fas fa-trash"></i>
+                                        Delete
+                                    </button>
+                                </form>
+                            </th:block>
+                        </td>
+                    </tr>
+
+                    <!-- Empty state -->
+                    <tr th:if="${#lists.isEmpty(books)}">
+                        <td colspan="6" class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="fas fa-book fa-4x text-muted mb-4"></i>
+                                <h4 class="text-muted mb-3">No books found</h4>
+                                <p class="text-muted mb-4">Start by adding your first book to the inventory</p>
+                                <p th:if="${session.user != null and session.user.role == 'ADMIN'}">
+                                    <a th:href="@{/admin/books/new}" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i>
+                                        Add Your First Book
+                                    </a>
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <div class="text-muted">
+                    Showing
+                    <span th:text="${#lists.size(books)}">0</span>
+                    of
+                    <span th:text="${totalBooks != null ? totalBooks : #lists.size(books)}">0</span>
+                    books
+                </div>
+                <nav th:if="${totalPages > 1}">
+                    <ul class="pagination pagination-sm">
+                        <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/books(page=${currentPage - 1})}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li th:each="page : ${#numbers.sequence(1, totalPages)}"
+                            class="page-item"
+                            th:classappend="${page == currentPage} ? 'active' : ''">
+                            <a class="page-link" th:href="@{/books(page=${page})}" th:text="${page}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled' : ''">
+                            <a class="page-link" th:href="@{/books(page=${currentPage + 1})}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Cards View -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-th-large"></i>
+                    Book Gallery
+                </h2>
+                <div class="view-toggle">
+                    <button class="btn btn-outline-primary btn-sm active" onclick="toggleView('grid')">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button class="btn btn-outline-primary btn-sm ms-2" onclick="toggleView('list')">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="row" id="bookGallery">
+                <div th:each="book : ${books}" th:object="${book}"
+                     class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                    <div class="book-card">
+                        <div class="position-relative">
+                            <div class="book-cover">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <span class="badge language-badge"
+                                  th:classappend="'badge-' + *{language}"
+                                  th:text="*{language}">
+                                Java
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title" th:text="*{title}">Book Title</h5>
+                            <p class="card-text text-muted" th:text="*{author}">Author Name</p>
+                            <div class="d-flex justify-content-between align-items-center mt-4">
+                                <span class="price-tag"
+                                      th:text="${#numbers.formatDecimal(price, 1, 2)}">
+                                    $29.99
+                                </span>
+                                <a th:href="@{/books/{id}(id=*{id})}"
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty state for cards -->
+                <div th:if="${#lists.isEmpty(books)}" class="col-12">
+                    <div class="text-center py-5">
+                        <i class="fas fa-book-open fa-5x text-muted mb-4"></i>
+                        <h4 class="text-muted mb-3">No books available</h4>
+                        <p class="text-muted">Check back later for new arrivals</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer Section -->
+<footer class="footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <h4>
+                    <i class="fas fa-book-reader"></i>
+                    Yoshro Book Shop
+                </h4>
+                <p>Your trusted source for programming books and educational resources since 2010. We're dedicated to providing the best learning materials for developers worldwide.</p>
+                <div class="social-icons">
+                    <a href="#">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a th:href="@{/}"><i class="fas fa-chevron-right me-2"></i>Home</a></li>
+                    <li><a th:href="@{/books}"><i class="fas fa-chevron-right me-2"></i>Books</a></li>
+                    <li><a th:href="@{/signup}"><i class="fas fa-chevron-right me-2"></i>Create Account</a></li>
+                    <li><a th:href="@{/login}"><i class="fas fa-chevron-right me-2"></i>Login</a></li>
+                    <li><a th:href="@{/about}"><i class="fas fa-chevron-right me-2"></i>About Us</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h5>Categories</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#"><i class="fas fa-chevron-right me-2"></i>Web Development</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right me-2"></i>Mobile Development</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right me-2"></i>Data Science</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right me-2"></i>DevOps</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right me-2"></i>Cloud Computing</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <h5>Contact Info</h5>
+                <ul class="list-unstyled">
+                    <li>
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        123 Book Street, Knowledge City
+                    </li>
+                    <li>
+                        <i class="fas fa-phone me-2"></i>
+                        +1 (555) 123-4567
+                    </li>
+                    <li>
+                        <i class="fas fa-envelope me-2"></i>
+                        info@yoshrobookshop.com
+                    </li>
+                    <li>
+                        <i class="fas fa-clock me-2"></i>
+                        Mon-Fri: 9AM-6PM
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="mb-0">&copy; 2023 Yoshro Book Shop. All rights reserved. | Designed with <i class="fas fa-heart text-danger"></i> for developers</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- JavaScript for enhanced features -->
+<script>
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add loading animation to buttons on click
+        document.querySelectorAll('button[type="submit"]').forEach(button => {
+            button.addEventListener('click', function() {
+                if (!this.classList.contains('disabled')) {
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<span class="loading"></span> Processing...';
+                    this.classList.add('disabled');
+
+                    // Re-enable after 3 seconds (in case of error)
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.classList.remove('disabled');
+                    }, 3000);
+                }
+            });
+        });
+
+        // Search functionality with debounce
+        let searchTimeout;
+        const searchInput = document.querySelector('input[name="query"]');
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    if (this.value.length >= 2 || this.value.length === 0) {
+                        this.form.submit();
+                    }
+                }, 500);
+            });
+        }
+
+        // Book count animation
+        const bookCount = document.getElementById('bookCount');
+        if (bookCount) {
+            const count = parseInt(bookCount.textContent);
+            if (!isNaN(count) && count > 0) {
+                animateCount(bookCount, count);
+            }
+        }
+
+        // Auto-dismiss alerts
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-10px)';
+                alert.style.transition = 'all 0.3s ease';
+
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.parentNode.removeChild(alert);
+                    }
+                }, 300);
+            }, 5000);
+        });
+    });
+
+    // View toggle functionality
+    function toggleView(viewType) {
+        const gallery = document.getElementById('bookGallery');
+        const buttons = document.querySelectorAll('.view-toggle button');
+
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        if (viewType === 'list') {
+            gallery.classList.add('list-view');
+            gallery.querySelectorAll('.col-md-6, .col-lg-4, .col-xl-3').forEach(col => {
+                col.className = 'col-12 mb-3';
+            });
+            gallery.querySelectorAll('.book-card').forEach(card => {
+                card.style.height = 'auto';
+            });
+        } else {
+            gallery.classList.remove('list-view');
+            gallery.querySelectorAll('.col-12').forEach(col => {
+                col.className = 'col-xl-3 col-lg-4 col-md-6 mb-4';
+            });
+        }
+    }
+
+    // Animate number counting
+    function animateCount(element, target) {
+        let current = 0;
+        const increment = target / 50;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            element.textContent = Math.floor(current);
+        }, 20);
+    }
+
+    // Filter books with animation
+    function filterBooks(language) {
+        const books = document.querySelectorAll('.book-card, table tbody tr');
+        let visibleCount = 0;
+
+        books.forEach(book => {
+            const bookLanguage = book.querySelector('.badge')?.textContent.toLowerCase() ||
+                                 book.querySelector('td:nth-child(4)')?.textContent.toLowerCase();
+
+            if (!language || bookLanguage.includes(language.toLowerCase())) {
+                book.style.opacity = '0';
+                book.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    book.style.display = '';
+                    setTimeout(() => {
+                        book.style.opacity = '1';
+                        book.style.transform = 'translateY(0)';
+                        book.style.transition = 'all 0.3s ease';
+                    }, 10);
+                }, 10);
+                visibleCount++;
+            } else {
+                book.style.opacity = '0';
+                book.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    book.style.display = 'none';
+                }, 300);
+            }
+        });
+
+        // Animate count update
+        const countElement = document.getElementById('bookCount');
+        if (countElement) {
+            animateCount(countElement, visibleCount);
+        }
+    }
+
+    // Add scroll-to-top button
+    const scrollToTopBtn = document.createElement('button');
+    scrollToTopBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+    scrollToTopBtn.className = 'btn btn-primary scroll-to-top';
+    scrollToTopBtn.style.cssText = `
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        z-index: 1000;
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        backdrop-filter: blur(10px);
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+    `;
+    document.body.appendChild(scrollToTopBtn);
+
+    scrollToTopBtn.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-5px) scale(1.1)';
+        this.style.boxShadow = '0 15px 35px rgba(37, 99, 235, 0.4)';
+    });
+
+    scrollToTopBtn.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0) scale(1)';
+        this.style.boxShadow = '0 8px 25px rgba(37, 99, 235, 0.3)';
+    });
+
+    window.addEventListener('scroll', function() {
+        if (window.pageYOffset > 300) {
+            scrollToTopBtn.style.display = 'flex';
+        } else {
+            scrollToTopBtn.style.display = 'none';
+        }
+    });
+
+    scrollToTopBtn.addEventListener('click', function() {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+
+    // Language filter change with animation
+    document.addEventListener('DOMContentLoaded', function() {
+        const languageFilter = document.querySelector('select[name="language"]');
+        if (languageFilter) {
+            languageFilter.addEventListener('change', function() {
+                filterBooks(this.value);
+            });
+        }
+    });
+</script>
+</body>
+</html>
